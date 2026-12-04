@@ -44,7 +44,7 @@ HC="${MAZEMAKER_GATEWAY_HOME:-$HOME/.mazemaker-gateway}"
 UD="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 PORT="${MM_GATEWAY_PORT:-8443}"
 DLM_DIR="${JACKRABBITDLM_HOME:-/home/JackrabbitDLM}"
-SVC_USER="${SUDO_USER:-$USER}"
+SVC_USER="${SUDO_USER:-${USER:-$(id -un)}}"
 
 step() { printf '\n== %s\n' "$*"; }
 say()  { printf '  %s\n' "$*"; }
@@ -68,6 +68,23 @@ else
   ok "avahi present"
 fi
 command -v qrencode >/dev/null || warn "qrencode missing — no QR will be rendered (the code still prints)"
+
+# The app wraps every call in AES. Without the library it still pairs, then each
+# call fails with "Decryption failed". Checked with the python the unit runs.
+aes_ok() { /usr/bin/python3 -c 'try:
+    import Crypto.Cipher.AES
+except ImportError:
+    import Cryptodome.Cipher.AES' >/dev/null 2>&1; }
+if aes_ok; then
+  ok "python AES library present"
+else
+  warn "python has no AES library; installing pycryptodome"
+  if   command -v pacman  >/dev/null; then run sudo pacman -S --noconfirm python-pycryptodome
+  elif command -v apt-get >/dev/null; then run sudo apt-get install -y python3-pycryptodome
+  elif command -v dnf     >/dev/null; then run sudo dnf install -y python3-pycryptodomex
+  fi
+  [[ $DRY == 1 ]] || aes_ok || die "/usr/bin/python3 still has no AES library — install pycryptodome, then re-run"
+fi
 
 step "Retire the stale /opt service (it squats :$PORT and looks healthy)"
 # mazemaker-gateway@ is the OLD /opt deployment: pre-TLS, no /pair, no token auth.
@@ -100,7 +117,7 @@ if [[ $FORCE == 1 ]]; then PROV_ARGS+=(--force); fi
 if [[ $DRY == 1 ]]; then
   say "[dry-run] bash $REPO/provision-apk.sh ${PROV_ARGS[*]:-}"
 else
-  bash "$REPO/provision-apk.sh" ${PROV_ARGS[@]+"${PROV_ARGS[@]}"} | sed 's/^/  /'
+  MM_PROVISION_QUIET=1 bash "$REPO/provision-apk.sh" ${PROV_ARGS[@]+"${PROV_ARGS[@]}"} | sed 's/^/  /'
 fi
 
 step "Provider env (the unit's EnvironmentFile must exist for it to start)"

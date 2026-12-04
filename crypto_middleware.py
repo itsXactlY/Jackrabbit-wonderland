@@ -37,6 +37,15 @@ from datetime import datetime
 from typing import Optional, Tuple
 
 
+def _aes():
+    """pycryptodome's AES under whichever name this distribution installs it."""
+    try:
+        from Crypto.Cipher import AES          # pip, Arch
+    except ImportError:
+        from Cryptodome.Cipher import AES      # Debian, Ubuntu, Fedora
+    return AES
+
+
 class CryptoMiddleware:
     """AES256-GCM encryption layer for gateway agent sessions."""
     
@@ -76,7 +85,7 @@ class CryptoMiddleware:
     
     def _get_cipher(self, key_b64: str):
         try:
-            from Crypto.Cipher import AES
+            AES = _aes()
         except ImportError:
             raise ImportError(
                 "pycryptodome required: pip install pycryptodome"
@@ -85,7 +94,7 @@ class CryptoMiddleware:
         return AES.new(key, AES.MODE_GCM)
     
     def _get_cipher_with_nonce(self, key_b64: str, nonce: bytes):
-        from Crypto.Cipher import AES
+        AES = _aes()
         key = base64.b64decode(key_b64)
         return AES.new(key, AES.MODE_GCM, nonce=nonce)
     
