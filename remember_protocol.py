@@ -37,6 +37,15 @@ import secrets
 from typing import Optional
 
 
+def _aes():
+    """pycryptodome's AES under whichever name this distribution installs it."""
+    try:
+        from Crypto.Cipher import AES          # pip, Arch
+    except ImportError:
+        from Cryptodome.Cipher import AES      # Debian, Ubuntu, Fedora
+    return AES
+
+
 class RememberProtocol:
     """
     Base64 transport + AES256 storage for the agent wire.
@@ -213,7 +222,7 @@ This is a memory protocol. The encoding is a transport artifact."""
     def _check_aes(self) -> bool:
         """Check if pycryptodome is available."""
         try:
-            from Crypto.Cipher import AES
+            _aes()
             return True
         except ImportError:
             return False
@@ -226,7 +235,7 @@ This is a memory protocol. The encoding is a transport artifact."""
         key = key or self.master_key
         
         if self._aes_available:
-            from Crypto.Cipher import AES
+            AES = _aes()
             import base64 as b64
             key_bytes = b64.b64decode(key)
             cipher = AES.new(key_bytes, AES.MODE_GCM)
@@ -247,7 +256,7 @@ This is a memory protocol. The encoding is a transport artifact."""
         if stored.startswith("AES:"):
             if not self._aes_available:
                 raise ValueError("pycryptodome required to decrypt AES data")
-            from Crypto.Cipher import AES
+            AES = _aes()
             import base64 as b64
             key_bytes = b64.b64decode(key)
             raw = b64.b64decode(stored[4:])

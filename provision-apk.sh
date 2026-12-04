@@ -51,6 +51,14 @@ else
   echo "cert:  kept existing $CRT"
 fi
 
+# The installer asks for quiet: terminal output gets pasted into chats when
+# someone asks for help, and the token below opens the whole memory. The pairing
+# page serves the same code to this machine only.
+if [[ -n "${MM_PROVISION_QUIET:-}" ]]; then
+  echo "secrets ready in $HOME_DIR; scan them from the pairing page"
+  exit 0
+fi
+
 echo
 echo "=== paste/pin these in the Mazemaker app ==="
 echo "GATEWAY_TOKEN     : $(cat "$TOKEN_FILE")"
