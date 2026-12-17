@@ -1,9 +1,7 @@
 [Unit]
 Description=Mazemaker APK gateway mDNS advertisement (_mazemaker-gw._tcp)
 Documentation=https://github.com/itsXactlY/Jackrabbit-wonderland
-After=mazemaker-apk-gateway.service avahi-daemon.service
-Wants=mazemaker-apk-gateway.service
-PartOf=mazemaker-apk-gateway.service
+After=avahi-daemon.service
 
 # Without this unit the app CANNOT pair on a fresh install, and the failure is
 # opaque: provision-apk.sh emits a deliberately host-less pairing code
@@ -12,7 +10,11 @@ PartOf=mazemaker-apk-gateway.service
 # not find the gateway on this device" no matter how healthy the gateway is —
 # the gateway itself has no mDNS code and never advertises on its own.
 #
-# [Unit], not [Service] — see the note in mazemaker-apk-gateway.service.
+# [Unit], not [Service]: the advertisement must survive gateway restarts on
+# its own. It no longer Wants/PartOf a gateway unit — since 2026-12-17 the
+# gateway is ariadne-gateway.service (the Python unit is retired), and the
+# advertisement is generation-agnostic either way: it publishes the cert
+# fingerprint from MAZEMAKER_GATEWAY_HOME, which every generation adopts.
 # No start limit. Five quick exits at boot (no network yet) used to stop this
 # unit for good, silently; mdns-advertise.sh now waits for the network itself,
 # and anything that still makes it exit is retried every 10 s, visibly.

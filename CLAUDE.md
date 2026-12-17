@@ -1,5 +1,13 @@
 # CLAUDE.md
 
+> **STATUS 2026-12-17 — the Python generation is DELETED.** This repo is now
+> an ariadne-only gateway-provisioning repo (`install-apk-gateway.sh`,
+> `provision-apk.sh`, `mdns-advertise.sh` + unit, `relay.py`). The modules
+> below (crypto_middleware, dlm_vault, lan_gateway, remember_protocol,
+> relay_client, tests/, docs/, Containerfile, container/, install.sh) no
+> longer exist — see git history. Do not resurrect them; do not describe the
+> old architecture as current.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What This Is

@@ -1,5 +1,15 @@
 # Repository Guidelines
 
+> **STATUS 2026-12-17 — the Python generation is DELETED.** This repo is now
+> an ariadne-only gateway-provisioning repo: `install-apk-gateway.sh`
+> (orchestrator), `provision-apk.sh` (token + cert), `mdns-advertise.sh` +
+> its unit (discovery), `relay.py` (Route-C relay server). `lan_gateway.py`,
+> `crypto_middleware.py`, `dlm_vault.py`, `remember_protocol.py`,
+> `relay_client.py`, `tests/`, `docs/`, `Containerfile`, `container/`,
+> `install.sh`, `SPEC.md`, `USECASES.md` and the Python systemd units are
+> gone — find them in git history (commit before the strip) if ever needed.
+> Do not resurrect them. Everything below describing those files is history.
+
 ## Project Structure & Module Organization
 
 This repository is a standalone Python 3 encryption layer for the Mazemaker stack and its agent, Ariadne. Core modules live at the repository root: `crypto_middleware.py` handles AES256-GCM operations, `dlm_vault.py` bridges to JackrabbitDLM, `lan_gateway.py` exposes HTTP/TCP controls, and `remember_protocol.py` implements the remember transport. Tests are in `tests/` and mirror these components. Production documentation is in `docs/`, with deployment units in `systemd/`. Use `README.md`, `SPEC.md`, and `USECASES.md` for product context before changing behavior.
