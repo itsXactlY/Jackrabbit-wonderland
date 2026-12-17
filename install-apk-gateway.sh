@@ -79,12 +79,22 @@ command -v qrencode >/dev/null || warn "qrencode missing — no QR will be rende
 # downgrade to the retired Python gateway.
 GW_BIN="${ARIADNE_HOME:-$HOME/ariadne}/ariadne"
 GW_HOME="${ARIADNE_HOME:-$HOME/ariadne}/gateway"
+# The release bundle stages its own gateway binary (host-staging.list ->
+# ~/.local/bin/mazemaker-ariadne); a machine that never built ariadne can
+# still be provisioned from it (2026-12-17).
+if ! [[ -x "$GW_BIN" ]] || ! "$GW_BIN" --help 2>/dev/null | grep -q -- '--gateway-adopt'; then
+  BUNDLED_GW="$HOME/.local/bin/mazemaker-ariadne"
+  if [[ -x "$BUNDLED_GW" ]] && "$BUNDLED_GW" --help 2>/dev/null | grep -q -- '--gateway-adopt'; then
+    GW_BIN="$BUNDLED_GW"
+  fi
+fi
 if [[ -x "$GW_BIN" ]] && "$GW_BIN" --help 2>/dev/null | grep -q -- '--gateway-adopt'; then
   ok "gateway-capable ariadne found ($GW_BIN) — :$PORT will run the C++ device gateway"
 else
   die "no gateway-capable ariadne at $GW_BIN.
   Build it from github.com/itsXactlY/ariadne:  make install-all INSTALL_DIR=$HOME/ariadne
-  (or re-run the mazemaker installer with --reconfigure), then re-run this script.
+  (or re-run the mazemaker installer with --reconfigure; or let one release update
+  stage ~/.local/bin/mazemaker-ariadne), then re-run this script.
   Refusing to install the retired Python gateway — it serves the old dashboard
   at / and predates W13."
 fi
